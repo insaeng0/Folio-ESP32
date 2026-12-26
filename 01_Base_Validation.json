@@ -1,0 +1,43 @@
+{
+  "replaces": "01_Base.stl",
+  "original_bounds_mm": [
+    0.0,
+    0.0,
+    0.0,
+    125.0,
+    246.0,
+    125.0
+  ],
+  "new_bounds_mm": [
+    0.0,
+    0.0,
+    0.0,
+    125.0,
+    246.0,
+    125.0
+  ],
+  "mechanical_geometry_unchanged": true,
+  "watertight_stl": true,
+  "triangles": 1096,
+  "pcb_nominal_dimensions_mm": [
+    30.0,
+    57.0,
+    1.6
+  ],
+  "pcb_clearance_each_side_mm": 0.2,
+  "pcb_top_clearance_mm": 0.2,
+  "under_board_clearance_mm": 7.0,
+  "assembly_motion_checks": {
+    "B": {
+      "angles_checked": 41,
+      "step_deg": 0.5,
+      "new_base_collisions": 0
+    },
+    "B_Lite": {
+      "angles_checked": 41,
+      "step_deg": 0.5,
+      "new_base_collisions": 0
+    }
+  },
+  "physical_fit_and_snap_strength_tested": false
+}
