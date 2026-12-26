@@ -1,5 +1,5 @@
 """Folio B/Lite: replacement 01_Base, not the separate demo pad.
-Preserve mechanical mating geometry; revise ESP32 seat only.
+Preserve mechanical mating geometry; revise ESP32 seat and add Nano retention in the front bay.
 Run using Python + OCP in an environment containing the adjacent original source files.
 """
 import sys, json, math, struct, collections
@@ -15,6 +15,8 @@ MOUNT_Z=14.0  # maintains original lid stop clearance
 OUT=Path(sys.argv[1]);OUT.mkdir(parents=True,exist_ok=True)
 
 def common_volume(a,s):
+    ab=bounds(a); sb=bounds(s)
+    if any(min(ab[i+3],sb[i+3])-max(ab[i],sb[i])<1e-7 for i in range(3)):return 0.0
     op=BRepAlgoAPI_Common(a,s)
     assert op.IsDone()
     return abs(prop(op.Shape())[0])
@@ -39,20 +41,20 @@ def mechanism_only(d):
     for y in (46,70):bits.append(box(dx+68,dx+70,y,y+4,7,25))
     return clean(unite(*bits))
 
-def revised_body(d):
-    core=mechanism_only(d)
-    x0=d.elef; x1=x0+PCB_W
-    y0=78.5; y1=y0+PCB_L
+def board_mount(x0,y0,w,l):
+    x1=x0+w; y1=y0+l
     z=MOUNT_Z; top=z+PCB_T+TOP_CLEAR
     # Slide under the left rigid retaining lip, then seat the right edge.
     # The board touches only bare PCB margins; verify actual headers do not encroach.
     left=[(x0-2.2,7),(x0+1.15,7),(x0+1.15,z),(x0-SIDE_CLEAR,z),
           (x0-SIDE_CLEAR,top),(x0+.65,top),(x0+.65,top+1.0),
           (x0-2.2,top+1.0)]
-    pieces=[core]
+    pieces=[]
     for a,c in [(y0+4,y0+17),(y0+25,y1-5)]:
         pieces.append(prism('Y',a,c,left))
-        # Independent right edge support pad, no center block to collide with inverted WROOM.
+    # Right ledges are deliberately separated from spring beams along Y,
+    # leaving both snap hooks free to bend over their full upright length.
+    for a,c in [(y0+4,y0+17),(y0+25,y1-14),(y1-4.5,y1-2.5)]:
         pieces.append(box(x1-1.15,x1+.65,a,c,7,z))
     # Right wall: 2 downward insertion compliant snap hooks, 1.2 mm spring wall.
     # 0.55 mm positive capture width, 0.20 mm nominal side clearance. Rounded/ramped tip
@@ -68,18 +70,26 @@ def revised_body(d):
     for a,c in [(x0-1.85,x0+1.2),(x1-1.2,x1+1.85)]:
         pieces.append(box(a,c,y0-1.75,y0-.20,7,z+1.0))
         pieces.append(box(a,c,y1+.20,y1+1.25,7,z+1.0))
-    return clean(unite(*pieces)),core,(x0,y0,x1,y1)
+    return pieces,(x0,y0,x1,y1)
+
+def revised_body(d):
+    core=mechanism_only(d)
+    esp,ep=board_mount(d.elef,78.5,30,57)
+    nano,np=board_mount(d.elef,-78.5,18,45)
+    return clean(unite(core,*esp,*nano)),core,ep,np
 
 d=Design()
-old=clean(body(d)); new,core,pcb=revised_body(d)
+old=clean(body(d)); new,core,pcb,nano=revised_body(d)
 x0,y0,x1,y1=pcb
 # Preserve all original mechanical geometry, and prove that differences only occupy the PCB well.
 assert BRepCheck_Analyzer(new).IsValid()
 assert all(abs(x-y)<1e-6 for x,y in zip(bounds(old),bounds(new))), (bounds(old),bounds(new))
 assert prop(cut(core,new))[0]<1e-6
 allowed=box(x0-3,x1+4,y0-3,y1+2,6.99,25)
+nx0,ny0,nx1,ny1=nano
+allowed_n=box(nx0-3,nx1+4,ny0-3,ny1+2,6.99,25)
 added=cut(new,old); removed=cut(old,new)
-assert abs(prop(added)[0]-common_volume(added,allowed))<1e-5
+assert abs(prop(added)[0]-common_volume(added,allowed)-common_volume(added,allowed_n))<1e-5
 assert abs(prop(removed)[0]-common_volume(removed,allowed))<1e-5
 # Nominal inverted board (bare edges; components below, pins above).
 board=box(x0,x1,y0,y1,MOUNT_Z,MOUNT_Z+PCB_T)
@@ -88,7 +98,14 @@ usb=box(x0+10,x0+20,y1-9,y1+1.3,MOUNT_Z-5.6,MOUNT_Z)
 # Header housings and nominal jumper envelope upwards, just clear of the PCB edges.
 headers=[box(a,a+2.6,y0+5,y1-7,MOUNT_Z+PCB_T,MOUNT_Z+PCB_T+15)
          for a in (x0+1.8,x1-4.4)]
-pcb_items=[('PCB',board),('WROOM',wroom),('USB',usb),('HeaderL',headers[0]),('HeaderR',headers[1])]
+pcb_items=[('ESP32_PCB',board),('ESP32_WROOM',wroom),('ESP32_USB',usb),('ESP32_HeaderL',headers[0]),('ESP32_HeaderR',headers[1])]
+# Nano USB faces the front of the case. The existing lid remains unchanged; to access
+# Nano USB remove the cover first or verify a cable can exit an existing opening.
+nano_board=box(nx0,nx1,ny0,ny1,MOUNT_Z,MOUNT_Z+PCB_T)
+nano_chips=box(nx0+4,nx1-4,ny0+9,ny1-3,MOUNT_Z-4.0,MOUNT_Z)
+nano_usb=box(nx0+5,nx1-5,ny0-1.3,ny0+9,MOUNT_Z-5.6,MOUNT_Z)
+nano_headers=[box(a,a+2.6,ny0+5,ny1-5,MOUNT_Z+PCB_T,MOUNT_Z+PCB_T+15) for a in (nx0+1.8,nx1-4.4)]
+pcb_items.extend([('Nano_PCB',nano_board),('Nano_chips',nano_chips),('Nano_USB',nano_usb),('Nano_HeaderL',nano_headers[0]),('Nano_HeaderR',nano_headers[1])])
 for n,s in pcb_items:
     v=common_volume(new,s);print('PCB check',n,v,flush=True);assert v<1e-6,(n,v)
 
@@ -133,6 +150,6 @@ for i in range(n):
     for a,c in zip(pts,pts[1:]+pts[:1]):edges[tuple(sorted((a,c)))]+=1
 assert set(edges.values())=={2},collections.Counter(edges.values())
 step({'01_Base_SnapFit':(p,'blue')},OUT/'01_Base_SnapFit.step')
-result=dict(replaces='01_Base.stl',original_bounds_mm=list(bounds(printable('01_Base',old))),new_bounds_mm=list(bounds(p)),mechanical_geometry_unchanged=True,watertight_stl=True,triangles=n,pcb_nominal_dimensions_mm=[PCB_W,PCB_L,PCB_T],pcb_clearance_each_side_mm=SIDE_CLEAR,pcb_top_clearance_mm=TOP_CLEAR,under_board_clearance_mm=MOUNT_Z-7,assembly_motion_checks=audit,physical_fit_and_snap_strength_tested=False)
+result=dict(replaces='01_Base.stl',original_bounds_mm=list(bounds(printable('01_Base',old))),new_bounds_mm=list(bounds(p)),mechanical_geometry_unchanged=True,watertight_stl=True,triangles=n,pcb_nominal_dimensions_mm={"ESP32":[30,57,PCB_T],"Nano":[18,45,PCB_T]},pcb_clearance_each_side_mm=SIDE_CLEAR,pcb_top_clearance_mm=TOP_CLEAR,under_board_clearance_mm=MOUNT_Z-7,assembly_motion_checks=audit,physical_fit_and_snap_strength_tested=False)
 (OUT/'01_Base_Validation.json').write_text(json.dumps(result,indent=2))
 print(json.dumps(result,indent=2),flush=True)

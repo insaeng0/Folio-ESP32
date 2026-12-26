@@ -18,12 +18,19 @@
   ],
   "mechanical_geometry_unchanged": true,
   "watertight_stl": true,
-  "triangles": 1096,
-  "pcb_nominal_dimensions_mm": [
-    30.0,
-    57.0,
-    1.6
-  ],
+  "triangles": 1336,
+  "pcb_nominal_dimensions_mm": {
+    "ESP32": [
+      30,
+      57,
+      1.6
+    ],
+    "Nano": [
+      18,
+      45,
+      1.6
+    ]
+  },
   "pcb_clearance_each_side_mm": 0.2,
   "pcb_top_clearance_mm": 0.2,
   "under_board_clearance_mm": 7.0,
