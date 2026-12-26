@@ -1,0 +1,41 @@
+{
+  "bounds_mm": [
+    0.0,
+    0.0,
+    0.0,
+    198.0,
+    250.0,
+    17.049999999999997
+  ],
+  "solid_count": 1,
+  "watertight": true,
+  "triangles": 776,
+  "volume_mm3": 209809.77,
+  "holder_nominal_mm": [
+    125,
+    246
+  ],
+  "nominal_pcb_clearances_mm": {
+    "side": 0.2,
+    "top": 0.2,
+    "underside": 10.0
+  },
+  "boards": [
+    {
+      "name": "ESP32",
+      "cx": 155.5,
+      "y": 170.0,
+      "w": 30.0,
+      "l": 57.0
+    },
+    {
+      "name": "Nano",
+      "cx": 155.5,
+      "y": 89.0,
+      "w": 18.0,
+      "l": 45.0
+    }
+  ],
+  "cad_interference_mm3": 0,
+  "physical_snap_force_and_fit_tested": false
+}
