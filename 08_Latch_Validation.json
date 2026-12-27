@@ -1,0 +1,54 @@
+{
+  "slot_nominal_mm": [
+    6.6,
+    4.6
+  ],
+  "original_pin_shank_mm": [
+    6,
+    4
+  ],
+  "base": "01_Base_SnapFit.step (ESP32+Nano)",
+  "cover_variants": [
+    "B",
+    "B_Lite"
+  ],
+  "physical_fit_tested": false,
+  "variants": {
+    "Tight": {
+      "shank_mm": [
+        6.4,
+        4.4
+      ],
+      "clearance_per_side_mm": 0.1,
+      "clearance_vertical_each_mm": 0.1,
+      "dimensions_single_mm": [
+        24.0,
+        12.0,
+        4.4
+      ],
+      "pin_count": 2,
+      "closed_mesh_shells": 2,
+      "triangles": 96,
+      "cad_interference_tests": 488,
+      "cad_interferences": 0
+    },
+    "Snug": {
+      "shank_mm": [
+        6.2,
+        4.2
+      ],
+      "clearance_per_side_mm": 0.2,
+      "clearance_vertical_each_mm": 0.2,
+      "dimensions_single_mm": [
+        24.0,
+        12.0,
+        4.2
+      ],
+      "pin_count": 2,
+      "closed_mesh_shells": 2,
+      "triangles": 96,
+      "cad_interference_tests": 488,
+      "cad_interferences": 0
+    }
+  }
+}
